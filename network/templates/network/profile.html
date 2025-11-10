@@ -1,0 +1,76 @@
+{% extends "network/layout.html" %}
+{% load static %}
+
+{% block styles %}
+<style>
+    /* Container with left margin for consistent alignment */
+    .content-container {
+        margin-left: 20px;
+    }
+
+    /* Styling for individual posts */
+    .post {
+        margin-left: 20px;             /* Additional left margin for each post */
+        padding: 10px;
+        margin-bottom: 15px;           /* Space between posts */
+        border-bottom: 1px solid #ddd; /* Light divider below each post */
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="content-container">
+    <h2>{{ profile_user.username }}'s Profile</h2>
+    <p><strong>Followers:</strong> {{ followers_count }}</p>
+    <p><strong>Following:</strong> {{ following_count }}</p>
+
+    <!-- Follow/Unfollow button: visible only to signed-in users viewing other profiles -->
+    {% if user.is_authenticated and user != profile_user %}
+    <form action="{% url 'toggle_follow' profile_user.username %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn {% if is_following %}btn-danger{% else %}btn-primary{% endif %}">
+            {% if is_following %}Unfollow{% else %}Follow{% endif %}
+        </button>
+    </form>
+    {% endif %}
+
+    <!-- Section displaying paginated posts by the user -->
+    <h3>{{ profile_user.username }}'s Posts</h3>
+    <div id="posts">
+        {% for post in page_obj %}
+        <div class="post">
+            <p>{{ post.content }}</p>
+            <strong>{{ post.user }}</strong>
+            <span class="timestamp">{{ post.timestamp }}</span>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination controls for navigating through posts -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo; Previous</span>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">Next &raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}

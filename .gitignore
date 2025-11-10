@@ -1,0 +1,23 @@
+# IDEs
+.vs/
+.idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django database and logs
+*.sqlite3
+*.log
+
+# Virtual environment
+venv/
+
+# macOS / Windows
+.DS_Store
+Thumbs.db
+
+# submit50 (CS50)
+submit50:
+  style: false
